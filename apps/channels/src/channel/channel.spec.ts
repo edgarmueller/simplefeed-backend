@@ -72,17 +72,17 @@ describe('Channel', () => {
     expect(posts).toHaveLength(0)
   })
 
-  it('posts at most three stories per run, up to the daily limit', async () => {
+  it('posts at most five stories per run, up to the daily limit', async () => {
     const stories = Array.from({ length: 10 }, (_, i) => story(`Story ${i}`))
     const { channel, store, posts } = setup(stories)
-    await store.savePreferences('hackernews', { ...DEFAULT_PREFERENCES, maxPostsPerDay: 4 })
+    await store.savePreferences('hackernews', { ...DEFAULT_PREFERENCES, maxPostsPerDay: 7 })
 
     await channel.postNewStories()
-    expect(posts).toHaveLength(3)
+    expect(posts).toHaveLength(5)
 
     await channel.postNewStories()
     await channel.postNewStories()
-    expect(posts).toHaveLength(4)
+    expect(posts).toHaveLength(7)
   })
 
   it('favors stories like the ones readers liked', async () => {

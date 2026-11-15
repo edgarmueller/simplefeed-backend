@@ -25,7 +25,7 @@ describe('loadConfig', () => {
       CHANNELS_CHAT_INTERVAL_SECONDS: value,
     })
 
-    expect(config.postIntervalMinutes).toBe(60)
+    expect(config.postIntervalMinutes).toBe(30)
     expect(config.chatIntervalSeconds).toBe(30)
   })
 })

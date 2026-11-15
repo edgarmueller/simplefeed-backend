@@ -41,7 +41,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ChannelsConfig
     channelPassword: required(env, 'CHANNEL_PASSWORD'),
     hackerNewsApiUrl: env.HACKER_NEWS_API_URL || 'https://hacker-news.firebaseio.com/v0',
     allowPrivateFeedHosts: env.CHANNELS_ALLOW_PRIVATE_FEED_HOSTS === 'true',
-    postIntervalMinutes: positiveNumber(env.CHANNELS_POST_INTERVAL_MINUTES, 60),
+    postIntervalMinutes: positiveNumber(env.CHANNELS_POST_INTERVAL_MINUTES, 30),
     chatIntervalSeconds: positiveNumber(env.CHANNELS_CHAT_INTERVAL_SECONDS, 30),
     groq: env.GROQ_API_KEY
       ? {

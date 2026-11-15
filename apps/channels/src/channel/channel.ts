@@ -19,7 +19,7 @@ const CANDIDATE_COUNT = 60
 /** by default, stories older than this are no longer news */
 const DEFAULT_MAX_AGE_MS = 48 * 60 * 60 * 1000
 /** spreads a day's posts over several runs */
-const MAX_POSTS_PER_RUN = 3
+const MAX_POSTS_PER_RUN = 5
 /** how many liked stories to learn from */
 const MAX_LIKED = 20
 

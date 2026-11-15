@@ -14,8 +14,8 @@ export interface Preferences {
 export const DEFAULT_PREFERENCES: Preferences = {
   interests: [],
   muted: [],
-  minScore: 100,
-  maxPostsPerDay: 10,
+  minScore: 50,
+  maxPostsPerDay: 30,
   notes: '',
 }
 
