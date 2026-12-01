@@ -7,8 +7,6 @@ import { Transactional } from 'typeorm-transactional'
 import { Conversation } from './conversation'
 import { Message } from './message'
 
-export const DEFAULT_COMMENTS_LIMIT = 10
-
 @Injectable()
 export class ConversationRepository {
   constructor(
