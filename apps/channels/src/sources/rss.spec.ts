@@ -1,5 +1,6 @@
 import { FetchedPage, PageFetcher } from './safe-fetch'
 import { FeedSource, discoverFeed, feedLinks, parseFeed, plainText } from './rss'
+import { formatPost } from '../channel/channel'
 
 const NOW = new Date('2026-10-26T12:00:00Z')
 
@@ -72,6 +73,51 @@ describe('parseFeed', () => {
         excerpt: 'Noch ist es warm genug.',
       }),
     ])
+  })
+
+  describe('descriptions that are only a link to the discussion', () => {
+    const lobsters = (description: string) => `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Lobsters</title>
+    <link>https://lobste.rs/</link>
+    <item>
+      <title>AI is Now Smarter than Me</title>
+      <link>https://geohot.github.io/blog/jekyll/update/2026/11/30/smarter.html</link>
+      <guid isPermaLink="false">https://lobste.rs/s/abc123</guid>
+      <pubDate>Mon, 30 Nov 2026 18:00:00 -0000</pubDate>
+      <description>${description}</description>
+    </item>
+  </channel>
+</rss>`
+    const post = (xml: string) => formatPost({ story: parseFeed(xml, NOW).items[0] })
+
+    it.each([
+      ['a Comments link', '&lt;p&gt;&lt;a href="https://lobste.rs/s/abc123"&gt;Comments&lt;/a&gt;&lt;/p&gt;'],
+      ['the bare word, in any case', ' COMMENTS '],
+      ['empty markup', '&lt;p&gt; &lt;/p&gt;'],
+    ])('give no excerpt for %s', (_, description) => {
+      expect(parseFeed(lobsters(description), NOW).items[0].excerpt).toBeUndefined()
+      expect(post(lobsters(description))).toBe(
+        '**[AI is Now Smarter than Me](https://geohot.github.io/blog/jekyll/update/2026/11/30/smarter.html)**\n\nLobsters · geohot.github.io'
+      )
+    })
+
+    it('keep real descriptions, even ones that mention comments', () => {
+      const description = '&lt;p&gt;An essay on AI, with comments from readers.&lt;/p&gt;'
+
+      expect(parseFeed(lobsters(description), NOW).items[0].excerpt).toBe('An essay on AI, with comments from readers.')
+      expect(post(lobsters(description))).toContain('\n\nAn essay on AI, with comments from readers.\n\n')
+    })
+
+    it('fall back to the full content when there is some', () => {
+      const xml = lobsters('&lt;a href="https://lobste.rs/s/abc123"&gt;Comments&lt;/a&gt;').replace(
+        '</description>',
+        '</description><content:encoded><![CDATA[<p>The full post.</p>]]></content:encoded>'
+      )
+
+      expect(parseFeed(xml, NOW).items[0].excerpt).toBe('The full post.')
+    })
   })
 
   it('rejects what is not a feed', () => {

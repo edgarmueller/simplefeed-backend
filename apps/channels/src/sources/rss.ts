@@ -56,9 +56,20 @@ export function plainText(html: string): string {
     .trim()
 }
 
-const excerpt = (html: string) => {
-  const plain = plainText(html)
-  return plain.length > MAX_EXCERPT_LENGTH ? `${plain.slice(0, MAX_EXCERPT_LENGTH - 1)}…` : plain || undefined
+/**
+ * Some feeds put only a link to their discussion where the description goes,
+ * e.g. Lobsters' `<a href="https://lobste.rs/s/…">Comments</a>`. It says
+ * nothing about the story.
+ */
+const isPlaceholder = (plain: string) => plain === '' || /^comments$/i.test(plain)
+
+/** The first of `descriptions` that says something, as plain text, or nothing. */
+const excerpt = (...descriptions: string[]) => {
+  const plain = descriptions.map(plainText).find((text) => !isPlaceholder(text))
+  if (!plain) {
+    return undefined
+  }
+  return plain.length > MAX_EXCERPT_LENGTH ? `${plain.slice(0, MAX_EXCERPT_LENGTH - 1)}…` : plain
 }
 
 function date(value: Node): Date | undefined {
@@ -66,7 +77,7 @@ function date(value: Node): Date | undefined {
   return Number.isNaN(parsed.getTime()) ? undefined : parsed
 }
 
-function story(fields: { id: string; title: string; link: string; date?: Date; description: string }, feedTitle: string, now: Date): Story | undefined {
+function story(fields: { id: string; title: string; link: string; date?: Date; descriptions: string[] }, feedTitle: string, now: Date): Story | undefined {
   const url = fields.link.trim()
   const domain = hostname(url)
   const title = plainText(fields.title)
@@ -80,7 +91,7 @@ function story(fields: { id: string; title: string; link: string; date?: Date; d
     domain,
     // undated items count as new when first seen; posting each only once keeps them from repeating
     postedAt: fields.date ?? now,
-    excerpt: excerpt(fields.description),
+    excerpt: excerpt(...fields.descriptions),
     sourceName: feedTitle || undefined,
   }
 }
@@ -108,7 +119,7 @@ export function parseFeed(xml: string, now = new Date()): ParsedFeed {
             title: text(item.title),
             link,
             date: date(item.pubDate) ?? date(item['dc:date']),
-            description: text(item.description) || text(item['content:encoded']),
+            descriptions: [text(item.description), text(item['content:encoded'])],
           },
           title,
           now
@@ -135,7 +146,7 @@ export function parseFeed(xml: string, now = new Date()): ParsedFeed {
             title: text(entry.title),
             link,
             date: date(entry.published) ?? date(entry.updated),
-            description: text(entry.summary) || text(entry.content),
+            descriptions: [text(entry.summary), text(entry.content)],
           },
           title,
           now
